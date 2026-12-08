@@ -54,8 +54,9 @@ pub fn series_s() -> bool {
     crate::console::current() == crate::console::Console::SeriesS
 }
 
+/// On unless `LARP_EXPERIMENTAL_VIRTUAL_HUD=0` (this build has the virtual HUD on by default).
 fn virtual_hud_said(value: Option<&str>) -> bool {
-    value.is_some_and(|v| v.trim() == "1")
+    value.is_none_or(|v| v.trim() != "0")
 }
 
 pub(crate) fn active() -> bool {
@@ -148,10 +149,10 @@ mod tests {
         for on in ["1", "1 ", " 1", "1\r\n"] {
             assert!(virtual_hud_said(Some(on)), "{on:?} turns it on");
         }
-        for off in ["0", "", " ", "10", "on"] {
-            assert!(!virtual_hud_said(Some(off)), "{off:?} leaves it off");
+        for off in ["0", "0 ", " 0"] {
+            assert!(!virtual_hud_said(Some(off)), "{off:?} turns it off");
         }
-        assert!(!virtual_hud_said(None));
+        assert!(virtual_hud_said(None), "unset: on");
     }
 
     #[test]
